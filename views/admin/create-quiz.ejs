@@ -1,59 +1,802 @@
-<%- include('../partials/head', { title: 'Create Quiz' }) %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create New Quiz - QuizMaster Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-<div class="admin-container">
-    <header class="admin-header">
-        <h1>Create New Quiz</h1>
-        <a href="/admin" class="btn btn-secondary">← Back to Dashboard</a>
-    </header>
+    :root {
+      --background: #ffffff;
+      --foreground: #0a0a0a;
+      --card: #ffffff;
+      --card-foreground: #0a0a0a;
+      --popover: #ffffff;
+      --popover-foreground: #0a0a0a;
+      --primary: #2563eb;
+      --primary-foreground: #f8fafc;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #0a0a0a;
+      --muted: #f1f5f9;
+      --muted-foreground: #64748b;
+      --accent: #f1f5f9;
+      --accent-foreground: #0a0a0a;
+      --destructive: #ef4444;
+      --destructive-foreground: #f8fafc;
+      --border: #e2e8f0;
+      --input: #e2e8f0;
+      --ring: #2563eb;
+      --radius: 0.75rem;
+      --success: #10b981;
+    }
 
-    <div class="admin-content">
-        <form action="/admin/create-quiz" method="POST" class="admin-form">
-            <div class="form-section">
-                <h3>Quiz Details</h3>
-                
-                <div class="form-group">
-                    <label for="title">Quiz Title *</label>
-                    <input type="text" id="title" name="title" class="form-control" required placeholder="Enter quiz title...">
-                </div>
-                
-                <div class="form-group">
-                    <label for="description">Description</label>
-                    <textarea id="description" name="description" class="form-control" rows="3" placeholder="Brief description of the quiz..."></textarea>
-                </div>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: var(--foreground);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
 
-                <div class="form-group">
-                    <label for="instructions">Instructions</label>
-                    <textarea id="instructions" name="instructions" class="form-control" rows="3" placeholder="Instructions for quiz takers..."></textarea>
-                </div>
-                
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="badgeId">Badge Reward</label>
-                        <select id="badgeId" name="badgeId" class="form-control">
-                            <option value="">-- None --</option>
-                            <% badges.forEach(badge => { %>
-                                <option value="<%= badge.id %>"><%= badge.name %></option>
-                            <% }); %>
-                        </select>
-                    </div>
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
 
-                    <div class="form-group">
-                        <label for="timeLimit">Time Limit (minutes)</label>
-                        <input type="number" id="timeLimit" name="timeLimit" class="form-control" value="10" min="1" max="60">
-                    </div>
-                </div>
+    /* Sidebar - Same as Dashboard */
+    .sidebar {
+      width: 280px;
+      min-height: 100vh;
+      border-right: 1px solid var(--border);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 50;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-logo {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .sidebar-title {
+      font-size: 20px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sidebar-content {
+      flex: 1;
+      padding: 16px 12px;
+      overflow-y: auto;
+    }
+
+    .sidebar-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      color: var(--muted-foreground);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .sidebar-menu-item:hover {
+      background: var(--accent);
+      color: var(--foreground);
+    }
+
+    .sidebar-menu-item.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .sidebar-menu-item svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .sidebar-user-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-user-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .sidebar-user-role {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      overflow: auto;
+      background: #f8fafc;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 32px;
+      background: var(--background);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--muted-foreground);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover {
+      background: var(--secondary);
+      color: var(--foreground);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-secondary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: white;
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-secondary:hover {
+      background: var(--secondary);
+    }
+
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    /* Page Content */
+    .page-content {
+      padding: 32px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .page-description {
+      color: var(--muted-foreground);
+      font-size: 14px;
+    }
+
+    /* Form Card */
+    .form-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-section {
+      padding: 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-section:last-child {
+      border-bottom: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .section-icon {
+      width: 40px;
+      height: 40px;
+      background: #eff6ff;
+      color: var(--primary);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+    }
+
+    /* Form Groups */
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
+    .form-label span {
+      color: var(--destructive);
+      margin-left: 2px;
+    }
+
+    .form-hint {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--input);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-family: inherit;
+      background: white;
+      transition: all 0.2s;
+      color: #1e293b;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-control::placeholder {
+      color: #94a3b8;
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    select.form-control {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 40px;
+    }
+
+    /* Form Row */
+    .form-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 640px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Form Actions */
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 24px 32px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-save {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-save:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    /* Info Box */
+    .info-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px 20px;
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      border-radius: var(--radius);
+      margin-top: 24px;
+      color: #1e40af;
+      font-size: 14px;
+    }
+
+    .info-box svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .info-box strong {
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+
+    /* Input with icon */
+    .input-group {
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      width: 16px;
+      height: 16px;
+    }
+
+    .form-control.with-icon {
+      padding-left: 40px;
+    }
+
+    /* Character counter */
+    .char-counter {
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 6px;
+    }
+
+    /* Animations */
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-slide-up {
+      animation: slideUp 0.4s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main-content {
+        margin-left: 0;
+      }
+      .page-content {
+        padding: 20px;
+      }
+    }
+
+    /* Tooltip */
+    .tooltip-trigger {
+      display: inline-flex;
+      margin-left: 6px;
+      cursor: help;
+      color: var(--muted-foreground);
+    }
+
+    .tooltip-trigger:hover {
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">Q</div>
+        <span class="sidebar-title">QuizMaster Admin</span>
+      </div>
+
+      <nav class="sidebar-content">
+        <div class="sidebar-menu">
+          <a href="/admin" class="sidebar-menu-item">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="/admin/create-quiz" class="sidebar-menu-item active">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="16"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            <span>Create Quiz</span>
+          </a>
+          <a href="/admin/quizzes" class="sidebar-menu-item">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span>All Quizzes</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar">A</div>
+          <div class="sidebar-user-info">
+            <span class="sidebar-user-name">Admin User</span>
+            <span class="sidebar-user-role">Super Administrator</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <a href="/admin" class="back-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"></path>
+            </svg>
+            Back to Dashboard
+          </a>
+        </div>
+
+        <div class="topbar-actions">
+          <a href="/admin" class="btn-secondary">Cancel</a>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="page-content animate-slide-up">
+        <div class="page-header">
+          <h1 class="page-title">Create New Quiz</h1>
+          <p class="page-description">Create a new assessment. You'll add questions and configure settings in the next steps.</p>
+        </div>
+
+        <form action="/admin/create-quiz" method="POST" class="form-card">
+          <!-- Basic Info Section -->
+          <div class="form-section">
+            <div class="section-header">
+              <div class="section-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-title">Quiz Details</h2>
+                <p class="section-subtitle">Basic information about your quiz</p>
+              </div>
             </div>
 
-            <div class="form-actions">
-                <button type="submit" class="btn btn-primary">Create Quiz</button>
-                <a href="/admin" class="btn btn-secondary">Cancel</a>
+            <div class="form-group">
+              <label class="form-label" for="title">
+                Quiz Title
+                <span>*</span>
+              </label>
+              <div class="input-group">
+                <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <input type="text" id="title" name="title" class="form-control with-icon" required placeholder="e.g., JavaScript Fundamentals Quiz" maxlength="255">
+              </div>
+              <div class="char-counter">0 / 255 characters</div>
             </div>
+
+            <div class="form-group">
+              <label class="form-label" for="description">Description</label>
+              <textarea id="description" name="description" class="form-control" rows="3" placeholder="Briefly describe what this quiz covers... This will be shown to users before they start."></textarea>
+              <p class="form-hint">This description will appear on the quiz card and introduction page.</p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="instructions">
+                Instructions
+                <svg class="tooltip-trigger" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Instructions shown to users before starting the quiz">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+              </label>
+              <textarea id="instructions" name="instructions" class="form-control" rows="3" placeholder="Provide specific instructions for quiz takers (e.g., 'You have 10 minutes', 'Cannot go back to previous questions')..."></textarea>
+              <p class="form-hint">Special instructions or rules participants should know before starting.</p>
+            </div>
+          </div>
+
+          <!-- Configuration Section -->
+          <div class="form-section">
+            <div class="section-header">
+              <div class="section-icon" style="background: #f0fdf4; color: var(--success);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-title">Configuration</h2>
+                <p class="section-subtitle">Quiz settings and rewards</p>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="badgeId">
+                  Completion Badge
+                  <svg class="tooltip-trigger" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Badge awarded to users who complete this quiz">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                </label>
+                <select id="badgeId" name="badgeId" class="form-control">
+                  <option value="">-- No Badge --</option>
+                  <% if (badges && badges.length > 0) { %>
+                    <% badges.forEach(badge => { %>
+                      <option value="<%= badge.id %>"><%= badge.name %></option>
+                    <% }); %>
+                  <% } %>
+                </select>
+                <p class="form-hint">Optional badge awarded upon completion</p>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="timeLimit">
+                  Time Limit (minutes)
+                  <span>*</span>
+                </label>
+                <div class="input-group">
+                  <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <input type="number" id="timeLimit" name="timeLimit" class="form-control with-icon" value="10" min="1" max="180" required>
+                </div>
+                <p class="form-hint">1-180 minutes</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="form-actions">
+            <a href="/admin" class="btn-secondary">Cancel</a>
+            <button type="submit" class="btn-save">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              Create Quiz & Continue
+            </button>
+          </div>
         </form>
 
+        <!-- Info Box -->
         <div class="info-box">
-            <strong>Next Step:</strong> After creating the quiz, you'll be able to add questions and set up answer options.
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <div>
+            <strong>Next Step:</strong> After creating the quiz, you'll be redirected to the quiz editor where you can add questions, set correct answers, and configure additional options like hints and explanations.
+          </div>
         </div>
-    </div>
-</div>
+      </div>
+    </main>
+  </div>
 
-<%- include('../partials/footer') %>
+  <script>
+    // Character counter for title
+    const titleInput = document.getElementById('title');
+    const charCounter = document.querySelector('.char-counter');
+    
+    titleInput.addEventListener('input', function() {
+      const length = this.value.length;
+      charCounter.textContent = `${length} / 255 characters`;
+      
+      if (length > 255) {
+        charCounter.style.color = 'var(--destructive)';
+      } else {
+        charCounter.style.color = 'var(--muted-foreground)';
+      }
+    });
+
+    // Form validation enhancement
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+      const title = document.getElementById('title').value.trim();
+      if (!title) {
+        e.preventDefault();
+        document.getElementById('title').focus();
+        document.getElementById('title').style.borderColor = 'var(--destructive)';
+        setTimeout(() => {
+          document.getElementById('title').style.borderColor = '';
+        }, 2000);
+      }
+    });
+
+    // Auto-resize textarea
+    const textareas = document.querySelectorAll('textarea');
+    textareas.forEach(textarea => {
+      textarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.max(100, this.scrollHeight) + 'px';
+      });
+    });
+  </script>
+</body>
+</html>

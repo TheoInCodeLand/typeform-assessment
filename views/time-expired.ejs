@@ -1,10 +1,265 @@
-<%- include('partials/head', { title: 'Time Expired' }) %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Time's Up - QuizMaster</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Reset & Base - Exact from template.html */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-<div class="error-container">
-    <div class="error-icon">⏰</div>
-    <h1>Time's Up!</h1>
-    <p>Sorry, your time has expired for this quiz.</p>
-    <a href="/" class="btn btn-primary">Try Again</a>
-</div>
+    :root {
+      --background: #ffffff;
+      --foreground: #0a0a0a;
+      --muted: #f5f5f5;
+      --muted-foreground: #737373;
+      --border: #e5e5e5;
+      --accent: #f5f5f5;
+      --orange-400: #fb923c;
+      --orange-500: #f97316;
+      --yellow-400: #facc15;
+    }
 
-<%- include('partials/footer') %>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--muted);
+      color: var(--foreground);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .header-logo {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 1.25rem;
+      font-style: italic;
+      text-decoration: none;
+      color: var(--foreground);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      position: relative;
+    }
+
+    .background-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(254, 243, 199, 0.4), rgba(254, 215, 170, 0.3), rgba(243, 229, 245, 0.2));
+      pointer-events: none;
+    }
+
+    /* Error Container */
+    .error-container {
+      position: relative;
+      text-align: center;
+      max-width: 480px;
+      width: 100%;
+      animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Time Icon */
+    .error-icon {
+      width: 80px;
+      height: 80px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 2rem;
+      font-size: 2.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { 
+        transform: scale(1); 
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      }
+      50% { 
+        transform: scale(1.05); 
+        box-shadow: 0 15px 40px rgba(251, 146, 60, 0.15);
+      }
+    }
+
+    /* Typography */
+    .error-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 3rem;
+      font-weight: 400;
+      margin-bottom: 1rem;
+      color: var(--foreground);
+      line-height: 1;
+    }
+
+    @media (min-width: 640px) {
+      .error-title {
+        font-size: 4rem;
+      }
+    }
+
+    .error-message {
+      color: var(--muted-foreground);
+      font-size: 1.125rem;
+      margin-bottom: 2.5rem;
+      line-height: 1.6;
+    }
+
+    /* Button */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 2rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-radius: 9999px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      background-color: var(--foreground);
+      color: var(--background);
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    .footer {
+      padding: 2rem 1.5rem;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      background: var(--background);
+    }
+
+    .footer-text {
+      font-size: 0.875rem;
+      color: var(--muted-foreground);
+    }
+
+    .footer-link {
+      color: var(--foreground);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Clock Animation Detail */
+    .clock-tick {
+      animation: tick 1s infinite;
+    }
+
+    @keyframes tick {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(10deg); }
+      75% { transform: rotate(-10deg); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <a href="/landing" class="header-logo">
+      <span>📚</span>
+      <span>QuizMaster</span>
+    </a>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="background-gradient"></div>
+    
+    <div class="error-container">
+      <div class="error-icon">
+        <span class="clock-tick">⏰</span>
+      </div>
+      <h1 class="error-title">Time's Up!</h1>
+      <p class="error-message">Sorry, your time has expired for this quiz.</p>
+      <a href="/landing" class="btn">Try Again</a>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p class="footer-text">
+      Don't give up! <a href="/landing" class="footer-link">Browse more quizzes</a>
+    </p>
+  </footer>
+
+  <script>
+    // Entrance animation
+    document.addEventListener('DOMContentLoaded', () => {
+      const container = document.querySelector('.error-container');
+      container.style.opacity = '0';
+      container.style.transform = 'translateY(30px)';
+      
+      setTimeout(() => {
+        container.style.transition = 'all 0.6s ease-out';
+        container.style.opacity = '1';
+        container.style.transform = 'translateY(0)';
+      }, 100);
+    });
+  </script>
+</body>
+</html>

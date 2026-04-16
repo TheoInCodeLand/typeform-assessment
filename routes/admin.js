@@ -189,12 +189,15 @@ router.get('/create-question/:quizId', adminAuth, async (req, res) => {
 // Create question POST
 router.post('/create-question/:quizId', adminAuth, async (req, res) => {
     try {
-        const { questionText, orderNumber } = req.body;
+        const { questionText, orderNumber, hint, explanation, difficultyLevel } = req.body;
         await Quiz.addQuestion(
             req.params.quizId,
             questionText,
             parseInt(orderNumber) || 1,
-            req.session.adminId
+            req.session.adminId,
+            hint || null,
+            explanation || null,
+            difficultyLevel || 'medium'
         );
         res.redirect(`/admin/quiz-questions/${req.params.quizId}`);
     } catch (error) {

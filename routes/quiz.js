@@ -5,18 +5,18 @@ const Attempt = require('../models/Attempt');
 const { checkQuizTimer } = require('../middleware/quizTimer');
 
 
-router.get('/', async (req, res) => {
-    try {
-        const quizzes = await Quiz.getAll();
-        res.render('index', { quizzes });
-    } catch (error) {
-        console.error(error);
-        res.render('error', { message: 'Failed to load quizzes' });
-    }
-});
+// router.get('/', async (req, res) => {
+//     try {
+//         const quizzes = await Quiz.getAll();
+//         res.render('index', { quizzes });
+//     } catch (error) {
+//         console.error(error);
+//         res.render('error', { message: 'Failed to load quizzes' });
+//     }
+// });
 
 // Landing page - complete with functionality
-router.get('/landing', async (req, res) => {
+router.get('/', async (req, res) => {
     try {
         // Get search and sort parameters
         const searchQuery = req.query.search || '';

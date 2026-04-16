@@ -1,87 +1,784 @@
-<%- include('partials/head', { title: quiz.title }) %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= quiz.title %> - QuizMaster</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Reset & Base - Exact from template.html */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-<div class=\"quiz-wrapper\">
+    :root {
+      --background: #ffffff;
+      --foreground: #0a0a0a;
+      --muted: #f5f5f5;
+      --muted-foreground: #737373;
+      --border: #e5e5e5;
+      --accent: #f5f5f5;
+      --purple-500: #8b5cf6;
+      --purple-100: #ede9fe;
+      --green-500: #22c55e;
+      --green-600: #16a34a;
+      --red-400: #f87171;
+      --red-500: #ef4444;
+      --yellow-400: #facc15;
+      --orange-500: #f97316;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--muted);
+      color: var(--foreground);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+    }
+
+    .font-serif {
+      font-family: 'Instrument Serif', Georgia, serif;
+    }
+
+    /* Quiz Wrapper */
+    .quiz-wrapper {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--background);
+      position: relative;
+    }
+
+    @media (min-width: 801px) {
+      .quiz-wrapper {
+        margin: 2rem auto;
+        min-height: calc(100vh - 4rem);
+        border-radius: 0.75rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+    }
+
+    /* Quiz Header */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 1.5rem;
+      background: var(--background);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .quiz-header-left {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .quiz-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--foreground);
+    }
+
+    .btn-quit {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--muted-foreground);
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      margin-left: 1rem;
+      flex-shrink: 0;
+    }
+
+    .btn-quit:hover {
+      background: var(--red-500);
+      color: white;
+      border-color: var(--red-500);
+      transform: scale(1.05);
+    }
+
+    /* Progress Bar Container */
+    .progress-bar-container {
+      height: 3px;
+      background: var(--muted);
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--foreground);
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .progress-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* Quiz Info Bar */
+    .quiz-info-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 1.5rem;
+      background: var(--muted);
+      border-bottom: 1px solid var(--border);
+      gap: 1rem;
+    }
+
+    .quiz-progress-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .progress-text {
+      font-size: 0.875rem;
+      color: var(--muted-foreground);
+      font-weight: 500;
+    }
+
+    .progress-text strong {
+      color: var(--foreground);
+      font-weight: 600;
+    }
+
+    .progress-dots {
+      display: flex;
+      gap: 0.375rem;
+      align-items: center;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .dot.active {
+      background: var(--foreground);
+      width: 18px;
+      border-radius: 3px;
+    }
+
+    .dot.completed {
+      background: var(--green-500);
+    }
+
+    /* Timer */
+    .timer-container {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+
+    .timer-icon {
+      font-size: 1rem;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .timer-value {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--foreground);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.05em;
+    }
+
+    .timer-value.warning {
+      color: var(--red-500);
+      animation: pulse 1s infinite;
+    }
+
+    /* Question Card */
+    .quiz-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .question-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 2.5rem 1.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .question-card {
+        padding: 3rem;
+      }
+    }
+
+    .question-header {
+      margin-bottom: 2rem;
+    }
+
+    .question-text {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 1.5rem;
+      line-height: 1.4;
+      color: var(--foreground);
+      font-weight: 400;
+    }
+
+    @media (min-width: 640px) {
+      .question-text {
+        font-size: 1.875rem;
+      }
+    }
+
+    /* Options */
+    .options-form {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .option-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .option-wrapper input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      padding: 1.25rem;
+      background: var(--background);
+      border: 1.5px solid var(--border);
+      border-radius: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .option-item:hover {
+      border-color: var(--muted-foreground);
+      background: var(--muted);
+      transform: translateX(4px);
+    }
+
+    .option-wrapper input[type="radio"]:checked + .option-item {
+      border-color: var(--foreground);
+      background: var(--foreground);
+      color: var(--background);
+      transform: translateX(0);
+    }
+
+    .option-wrapper input[type="radio"]:focus + .option-item {
+      box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.1);
+    }
+
+    .option-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2rem;
+      height: 2rem;
+      background: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      margin-right: 1rem;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+    }
+
+    .option-wrapper input[type="radio"]:checked + .option-item .option-marker {
+      background: var(--background);
+      color: var(--foreground);
+      border-color: var(--background);
+    }
+
+    .option-text {
+      flex: 1;
+      font-size: 1rem;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .option-check {
+      margin-left: 1rem;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      font-size: 1.25rem;
+    }
+
+    .option-wrapper input[type="radio"]:checked + .option-item .option-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Submit Button */
+    .button-group {
+      margin-top: auto;
+      padding-top: 1rem;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 1rem 2rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      border: none;
+      background: var(--muted);
+      color: var(--muted-foreground);
+      cursor: not-allowed;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-submit.active {
+      background: var(--foreground);
+      color: var(--background);
+      cursor: pointer;
+    }
+
+    .btn-submit.active:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-submit:active {
+      transform: translateY(0);
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 1rem;
+      height: 1rem;
+      margin-right: 0.5rem;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Feedback Overlay */
+    .feedback-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      padding: 1.5rem;
+    }
+
+    .feedback-overlay.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .feedback-content {
+      background: var(--background);
+      padding: 2.5rem;
+      border-radius: 0.75rem;
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--border);
+      transform: scale(0.9) translateY(20px);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .feedback-overlay.show .feedback-content {
+      transform: scale(1) translateY(0);
+    }
+
+    .feedback-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      display: inline-flex;
+      width: 5rem;
+      height: 5rem;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .feedback-overlay.correct .feedback-icon {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .feedback-overlay:not(.correct) .feedback-icon {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    #feedbackTitle {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      font-weight: 400;
+    }
+
+    #feedbackMessage {
+      color: var(--muted-foreground);
+      font-size: 0.875rem;
+      margin: 0;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .question-card {
+      animation: fadeInUp 0.5s ease-out;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .quiz-wrapper {
+        margin: 0;
+        border-radius: 0;
+        min-height: 100vh;
+      }
+
+      .question-text {
+        font-size: 1.25rem;
+      }
+
+      .option-item {
+        padding: 1rem;
+      }
+
+      .feedback-content {
+        padding: 2rem;
+      }
+    }
+
+    /* Utility */
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-wrapper">
     <!-- Quiz Header -->
-    <div class=\"quiz-header\">
-        <div class=\"quiz-header-left\">
-            <h1 class=\"quiz-title\"><%= quiz.title %></h1>
-        </div>
-        <button id=\"quitBtn\" class=\"btn btn-quit\" title=\"Exit Quiz\">
-            <span>✕</span>
-        </button>
+    <div class="quiz-header">
+      <div class="quiz-header-left">
+        <h1 class="quiz-title"><%= quiz.title %></h1>
+      </div>
+      <button id="quitBtn" class="btn-quit" title="Exit Quiz">
+        <span>✕</span>
+      </button>
     </div>
 
-    <div class=\"quiz-container\">
-        <!-- Progress Bar -->
-        <div class=\"progress-bar-container\">
-            <div class=\"progress-bar\" style=\"width: <%= progress.percentage %>%\"></div>
+    <div class="quiz-container">
+      <!-- Progress Bar -->
+      <div class="progress-bar-container">
+        <div class="progress-bar" style="width: <%= progress.percentage %>%"></div>
+      </div>
+      
+      <!-- Quiz Info Bar -->
+      <div class="quiz-info-bar">
+        <div class="quiz-progress-info">
+          <span class="progress-text">Question <strong><%= progress.current %></strong> of <strong><%= progress.total %></strong></span>
+          <div class="progress-dots">
+            <% for(let i = 0; i < progress.total; i++) { %>
+              <span class="dot <%= i < progress.current ? 'completed' : (i === progress.current - 1 ? 'active' : '') %>"></span>
+            <% } %>
+          </div>
+        </div>
+        <div class="timer-container">
+          <span class="timer-icon">⏱</span>
+          <span class="timer-value" id="timer" data-seconds="<%= timeRemaining %>">
+            <%= Math.floor(timeRemaining / 60) %>:<%= String(timeRemaining % 60).padStart(2, '0') %>
+          </span>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="question-card" id="questionCard">
+        <div class="question-header">
+          <h2 class="question-text"><%= question.question_text %></h2>
         </div>
         
-        <!-- Quiz Info Bar -->
-        <div class=\"quiz-info-bar\">
-            <div class=\"quiz-progress-info\">
-                <span class=\"progress-text\">Question <strong><%= progress.current %></strong> of <strong><%= progress.total %></strong></span>
-                <div class=\"progress-dots\">
-                    <% for(let i = 0; i < progress.total; i++) { %>
-                        <span class=\"dot <%= i < progress.current ? 'completed' : (i === progress.current - 1 ? 'active' : '') %>\"></span>
-                    <% } %>
-                </div>
-            </div>
-            <div class=\"timer-container\">
-                <span class=\"timer-icon\">⏱️</span>
-                <span class=\"timer-value\" id=\"timer\" data-seconds=\"<%= timeRemaining %>\">
-                    <%= Math.floor(timeRemaining / 60) %>:<%= String(timeRemaining % 60).padStart(2, '0') %>
-                </span>
-            </div>
-        </div>
+        <form id="answerForm" class="options-form">
+          <input type="hidden" name="questionId" value="<%= question.id %>">
+          
+          <div class="options-list">
+            <% question.options.forEach((option, index) => { %>
+              <div class="option-wrapper">
+                <input type="radio" id="option-<%= option.id %>" name="optionId" value="<%= option.id %>" required>
+                <label for="option-<%= option.id %>" class="option-item" data-option="<%= option.id %>">
+                  <span class="option-marker"><%= String.fromCharCode(65 + index) %></span>
+                  <span class="option-text"><%= option.option_text %></span>
+                  <span class="option-check">✓</span>
+                </label>
+              </div>
+            <% }) %>
+          </div>
 
-        <!-- Question Card -->
-        <div class="question-card" id="questionCard">
-            <div class="question-header">
-                <h2 class="question-text"><%= question.question_text %></h2>
-            </div>
-            
-            <form id="answerForm" class="options-form">
-                <input type="hidden" name="questionId" value="<%= question.id %>">
-                
-                <div class="options-list">
-                    <% question.options.forEach((option, index) => { %>
-                        <div class="option-wrapper">
-                            <input type="radio" id="option-<%= option.id %>" name="optionId" value="<%= option.id %>" required>
-                            <label for="option-<%= option.id %>" class="option-item" data-option="<%= option.id %>">
-                                <span class="option-marker"><%= String.fromCharCode(65 + index) %></span>
-                                <span class="option-text"><%= option.option_text %></span>
-                                <span class="option-check">✓</span>
-                            </label>
-                        </div>
-                    <% }) %>
-                </div>
-
-                <div class="button-group">
-                    <button type="submit" class="btn btn-submit" id="submitBtn" disabled>
-                        <%= progress.current === progress.total ? 'Finish Quiz' : 'Next Question' %>
-                    </button>
-                </div>
-            </form>
-        </div>
+          <div class="button-group">
+            <button type="submit" class="btn-submit" id="submitBtn" disabled>
+              <%= progress.current === progress.total ? 'Finish Quiz' : 'Next Question' %>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <!-- Feedback Overlay -->
     <div class="feedback-overlay" id="feedbackOverlay">
-        <div class="feedback-content">
-            <div class="feedback-icon" id="feedbackIcon"></div>
-            <h3 id="feedbackTitle"></h3>
-            <p id="feedbackMessage"></p>
-        </div>
+      <div class="feedback-content">
+        <div class="feedback-icon" id="feedbackIcon"></div>
+        <h3 id="feedbackTitle"></h3>
+        <p id="feedbackMessage"></p>
+      </div>
     </div>
-</div>
+  </div>
 
-<script>
-    // Pass data to JavaScript
-    window.quizData = {
-        attemptId: '<%= session.attemptId %>',
-        totalQuestions: <%= progress.total %>,
-        currentQuestion: <%= progress.current %>
+  <script>
+    // Quiz Functionality
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('answerForm');
+      const options = document.querySelectorAll('.option-item');
+      const submitBtn = document.getElementById('submitBtn');
+      const feedbackOverlay = document.getElementById('feedbackOverlay');
+      const timerElement = document.getElementById('timer');
+      const quitBtn = document.getElementById('quitBtn');
+      
+      let isSubmitting = false;
+      
+      // Handle option selection
+      options.forEach(option => {
+        option.addEventListener('click', () => {
+          // Remove selected from all
+          options.forEach(o => o.classList.remove('selected'));
+          // Add to clicked
+          option.classList.add('selected');
+          
+          // Find the radio input
+          const wrapper = option.parentElement;
+          const radioInput = wrapper.querySelector('input[type="radio"]');
+          
+          if (radioInput) {
+            radioInput.checked = true;
+          }
+          
+          // Enable submit button
+          submitBtn.disabled = false;
+          submitBtn.classList.add('active');
+        });
+      });
+      
+      // Handle quit button
+      if (quitBtn) {
+        quitBtn.addEventListener('click', () => {
+          if (confirm('Are you sure you want to exit this quiz? Your progress will not be saved.')) {
+            window.location.href = '/quit-session';
+          }
+        });
+      }
+      
+      // Handle form submission
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+        
+        isSubmitting = true;
+        submitBtn.disabled = true;
+        const originalText = submitBtn.textContent;
+        submitBtn.innerHTML = '<span class="spinner"></span>Submitting...';
+        
+        const formData = new FormData(form);
+        const data = {
+          questionId: formData.get('questionId'),
+          optionId: formData.get('optionId')
+        };
+        
+        try {
+          const response = await fetch('/answer', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+          });
+          
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          
+          const result = await response.json();
+          
+          // Show feedback
+          showFeedback(result.correct, result.complete);
+          
+          // Wait then proceed
+          setTimeout(() => {
+            if (result.complete) {
+              window.location.href = '/results';
+            } else {
+              window.location.reload();
+            }
+          }, 1500);
+          
+        } catch (error) {
+          console.error('Error:', error);
+          isSubmitting = false;
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+          alert('Error submitting answer. Please try again.');
+        }
+      });
+      
+      // Timer functionality
+      if (timerElement) {
+        let seconds = parseInt(timerElement.dataset.seconds);
+        
+        const timerInterval = setInterval(() => {
+          seconds--;
+          
+          if (seconds <= 0) {
+            clearInterval(timerInterval);
+            window.location.href = '/time-expired';
+            return;
+          }
+          
+          const minutes = Math.floor(seconds / 60);
+          const secs = seconds % 60;
+          timerElement.textContent = `${minutes}:${String(secs).padStart(2, '0')}`;
+          
+          // Warning color when low on time
+          if (seconds < 60) {
+            timerElement.classList.add('warning');
+          }
+        }, 1000);
+      }
+    });
+
+    function showFeedback(isCorrect, isComplete) {
+      const overlay = document.getElementById('feedbackOverlay');
+      const icon = document.getElementById('feedbackIcon');
+      const title = document.getElementById('feedbackTitle');
+      const message = document.getElementById('feedbackMessage');
+      
+      overlay.classList.remove('show');
+      
+      // Force reflow to restart animation
+      void overlay.offsetWidth;
+      
+      if (isCorrect) {
+        overlay.classList.add('correct');
+        icon.textContent = '✓';
+        title.textContent = 'Correct!';
+        message.textContent = isComplete ? 'Quiz completed! Great job!' : 'Moving to next question...';
+      } else {
+        overlay.classList.remove('correct');
+        icon.textContent = '○';
+        title.textContent = 'Incorrect';
+        message.textContent = isComplete ? 'Quiz completed!' : 'Moving to next question...';
+      }
+      
+      overlay.classList.add('show');
+    }
+
+    // Prevent back button
+    history.pushState(null, null, location.href);
+    window.onpopstate = function () {
+      history.go(1);
     };
-</script>
-
-<%- include('partials/footer') %>
+  </script>
+</body>
+</html>

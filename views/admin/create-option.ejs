@@ -1,45 +1,893 @@
-<%- include('../partials/head', { title: 'Create Option' }) %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Answer Option - QuizMaster Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-<div class="admin-container">
-    <header class="admin-header">
-        <div>
-            <h1>Create Answer Option</h1>
-            <p class="subtitle"><%= question.question_text.substring(0, 100) %></p>
+    :root {
+      --background: #ffffff;
+      --foreground: #0a0a0a;
+      --card: #ffffff;
+      --popover: #ffffff;
+      --primary: #2563eb;
+      --primary-foreground: #f8fafc;
+      --secondary: #f1f5f9;
+      --muted: #f1f5f9;
+      --muted-foreground: #64748b;
+      --accent: #f1f5f9;
+      --destructive: #ef4444;
+      --destructive-foreground: #f8fafc;
+      --border: #e2e8f0;
+      --input: #e2e8f0;
+      --ring: #2563eb;
+      --radius: 0.75rem;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: var(--foreground);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      min-height: 100vh;
+      border-right: 1px solid var(--border);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 50;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-logo {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .sidebar-title {
+      font-size: 20px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sidebar-content {
+      flex: 1;
+      padding: 16px 12px;
+      overflow-y: auto;
+    }
+
+    .sidebar-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      color: var(--muted-foreground);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .sidebar-menu-item:hover {
+      background: var(--accent);
+      color: var(--foreground);
+    }
+
+    .sidebar-menu-item.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .sidebar-menu-item svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .sidebar-user-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-user-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .sidebar-user-role {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      overflow: auto;
+      background: #f8fafc;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 32px;
+      background: var(--background);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--muted-foreground);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover {
+      background: var(--secondary);
+      color: var(--foreground);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-secondary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: white;
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-secondary:hover {
+      background: var(--secondary);
+    }
+
+    /* Page Content */
+    .page-content {
+      padding: 32px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .question-context {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .question-icon {
+      width: 32px;
+      height: 32px;
+      background: #eff6ff;
+      color: var(--primary);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .question-text {
+      font-size: 15px;
+      color: #334155;
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    .question-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted-foreground);
+      margin-bottom: 4px;
+    }
+
+    /* Form Card */
+    .form-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-section {
+      padding: 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-section:last-child {
+      border-bottom: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .section-icon {
+      width: 40px;
+      height: 40px;
+      background: #f0fdf4;
+      color: var(--success);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+    }
+
+    /* Form Groups */
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
+    .form-label span {
+      color: var(--destructive);
+      margin-left: 2px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--input);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-family: inherit;
+      background: white;
+      transition: all 0.2s;
+      color: #1e293b;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-control::placeholder {
+      color: #94a3b8;
+    }
+
+    .char-counter {
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 6px;
+    }
+
+    /* Order Input Group */
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .order-hint {
+      font-size: 13px;
+      color: var(--muted-foreground);
+    }
+
+    /* Correct Answer Toggle */
+    .correct-answer-toggle {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+
+    .correct-answer-toggle:hover {
+      border-color: #cbd5e1;
+      background: #f1f5f9;
+    }
+
+    .correct-answer-toggle.active {
+      background: #f0fdf4;
+      border-color: var(--success);
+    }
+
+    .toggle-checkbox {
+      position: relative;
+      width: 52px;
+      height: 28px;
+      background: #cbd5e1;
+      border-radius: 14px;
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+
+    .toggle-checkbox::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 24px;
+      height: 24px;
+      background: white;
+      border-radius: 50%;
+      transition: all 0.3s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    input[type="checkbox"]:checked + .correct-answer-toggle .toggle-checkbox {
+      background: var(--success);
+    }
+
+    input[type="checkbox"]:checked + .correct-answer-toggle .toggle-checkbox::after {
+      transform: translateX(24px);
+    }
+
+    .toggle-content {
+      flex: 1;
+    }
+
+    .toggle-label {
+      font-weight: 600;
+      color: #1e293b;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .toggle-description {
+      font-size: 13px;
+      color: var(--muted-foreground);
+    }
+
+    .toggle-icon {
+      width: 24px;
+      height: 24px;
+      color: var(--success);
+      opacity: 0;
+      transition: all 0.3s;
+    }
+
+    input[type="checkbox"]:checked + .correct-answer-toggle .toggle-icon {
+      opacity: 1;
+    }
+
+    /* Hidden checkbox */
+    .hidden-checkbox {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    /* Form Actions */
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 24px 32px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-save {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-save:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    /* Info Box */
+    .info-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px 20px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: var(--radius);
+      margin-top: 24px;
+      color: #92400e;
+      font-size: 14px;
+    }
+
+    .info-box svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .info-box strong {
+      color: #78350f;
+      font-weight: 600;
+    }
+
+    /* Warning for existing correct answer */
+    .warning-box {
+      display: none;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px 20px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      color: #991b1b;
+      font-size: 14px;
+    }
+
+    .warning-box.show {
+      display: flex;
+    }
+
+    .warning-box svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Animations */
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-slide-up {
+      animation: slideUp 0.4s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .main-content {
+        margin-left: 0;
+      }
+      .page-content {
+        padding: 20px;
+      }
+      .form-actions {
+        flex-direction: column-reverse;
+      }
+      .form-actions a,
+      .form-actions button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">Q</div>
+        <span class="sidebar-title">QuizMaster Admin</span>
+      </div>
+
+      <nav class="sidebar-content">
+        <div class="sidebar-menu">
+          <a href="/admin" class="sidebar-menu-item">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="/admin/create-quiz" class="sidebar-menu-item">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="16"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            <span>Create Quiz</span>
+          </a>
+          <a href="/admin/quizzes" class="sidebar-menu-item active">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span>All Quizzes</span>
+          </a>
         </div>
-        <a href="/admin/edit-question/<%= question.id %>" class="btn btn-secondary">← Back to Question</a>
-    </header>
+      </nav>
 
-    <div class="admin-content">
-        <form action="/admin/create-option/<%= question.id %>" method="POST" class="admin-form">
-            <div class="form-section">
-                <h3>Option Details</h3>
-                
-                <div class="form-group">
-                    <label for="optionText">Option Text *</label>
-                    <input type="text" id="optionText" name="optionText" class="form-control" required placeholder="Enter the answer option...">
-                </div>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar">A</div>
+          <div class="sidebar-user-info">
+            <span class="sidebar-user-name">Admin User</span>
+            <span class="sidebar-user-role">Super Administrator</span>
+          </div>
+        </div>
+      </div>
+    </aside>
 
-                <div class="form-group">
-                    <label for="orderNumber">Option Order</label>
-                    <input type="number" id="orderNumber" name="orderNumber" class="form-control" value="<%= (question.options ? question.options.length + 1 : 1) %>" min="1">
-                </div>
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <a href="/admin/edit-question/<%= question.id %>" class="back-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"></path>
+            </svg>
+            Back to Question
+          </a>
+        </div>
 
-                <div class="form-group checkbox">
-                    <input type="checkbox" id="isCorrect" name="isCorrect" class="form-check">
-                    <label for="isCorrect">This is the correct answer</label>
-                </div>
+        <div class="topbar-actions">
+          <a href="/admin/edit-question/<%= question.id %>" class="btn-secondary">Cancel</a>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="page-content animate-slide-up">
+        <div class="page-header">
+          <h1 class="page-title">Create Answer Option</h1>
+        </div>
+
+        <!-- Question Context -->
+        <div class="question-context">
+          <div class="question-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="question-label">Parent Question</div>
+            <div class="question-text">"<%= question.question_text %>"</div>
+          </div>
+        </div>
+
+        <!-- Warning for existing correct answer -->
+        <% 
+        const hasCorrectOption = question.options && question.options.some(opt => opt.is_correct);
+        %>
+        <% if (hasCorrectOption) { %>
+          <div class="warning-box show" id="warningBox">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <div>
+              <strong>Heads up:</strong> This question already has a correct answer defined. Marking this option as correct will override the existing one.
+            </div>
+          </div>
+        <% } %>
+
+        <!-- Form -->
+        <form action="/admin/create-option/<%= question.id %>" method="POST" class="form-card" id="optionForm">
+          <div class="form-section">
+            <div class="section-header">
+              <div class="section-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-title">Option Details</h2>
+                <p class="section-subtitle">Define the answer choice</p>
+              </div>
             </div>
 
-            <div class="form-actions">
-                <button type="submit" class="btn btn-primary">Create Option</button>
-                <a href="/admin/edit-question/<%= question.id %>" class="btn btn-secondary">Cancel</a>
+            <!-- Option Text -->
+            <div class="form-group">
+              <label class="form-label" for="optionText">
+                Option Text
+                <span>*</span>
+              </label>
+              <input 
+                type="text" 
+                id="optionText" 
+                name="optionText" 
+                class="form-control" 
+                required 
+                placeholder="Enter the answer option text..."
+                maxlength="500"
+                autocomplete="off"
+              >
+              <div class="char-counter">0 / 500 characters</div>
             </div>
+
+            <!-- Order Number -->
+            <div class="form-group">
+              <label class="form-label" for="orderNumber">Display Order</label>
+              <div class="input-group">
+                <input 
+                  type="number" 
+                  id="orderNumber" 
+                  name="orderNumber" 
+                  class="form-control" 
+                  value="<%= (question.options ? question.options.length + 1 : 1) %>" 
+                  min="1"
+                  max="100"
+                  style="width: 120px;"
+                >
+                <span class="order-hint">Position in the list of options (<%= question.options ? question.options.length : 0 %> existing)</span>
+              </div>
+            </div>
+
+            <!-- Is Correct Toggle -->
+            <div class="form-group">
+              <label class="form-label">Correct Answer</label>
+              <input 
+                type="checkbox" 
+                id="isCorrect" 
+                name="isCorrect" 
+                class="hidden-checkbox"
+              >
+              <label for="isCorrect" class="correct-answer-toggle" id="correctToggle">
+                <div class="toggle-checkbox"></div>
+                <div class="toggle-content">
+                  <span class="toggle-label">Mark as correct answer</span>
+                  <span class="toggle-description">Toggle this if this option is the correct choice for the question</span>
+                </div>
+                <svg class="toggle-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </label>
+            </div>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="form-actions">
+            <a href="/admin/edit-question/<%= question.id %>" class="btn-secondary">Cancel</a>
+            <button type="submit" class="btn-save">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              Create Option
+            </button>
+          </div>
         </form>
 
+        <!-- Info Box -->
         <div class="info-box">
-            <strong>Note:</strong> Only one option should be marked as the correct answer.
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <div>
+            <strong>Best Practice:</strong> Ensure only one option is marked as correct for single-choice questions. The correct answer will be highlighted to users after they complete the quiz if answer revealing is enabled.
+          </div>
         </div>
-    </div>
-</div>
+      </div>
+    </main>
+  </div>
 
-<%- include('../partials/footer') %>
+  <script>
+    // Character counter
+    const optionText = document.getElementById('optionText');
+    const charCounter = document.querySelector('.char-counter');
+    
+    optionText.addEventListener('input', function() {
+      const length = this.value.length;
+      charCounter.textContent = `${length} / 500 characters`;
+      
+      if (length > 450) {
+        charCounter.style.color = 'var(--destructive)';
+      } else {
+        charCounter.style.color = 'var(--muted-foreground)';
+      }
+    });
+
+    // Correct answer toggle visual feedback
+    const isCorrectCheckbox = document.getElementById('isCorrect');
+    const correctToggle = document.getElementById('correctToggle');
+    
+    isCorrectCheckbox.addEventListener('change', function() {
+      if (this.checked) {
+        correctToggle.classList.add('active');
+      } else {
+        correctToggle.classList.remove('active');
+      }
+    });
+
+    // Form validation
+    const form = document.getElementById('optionForm');
+    form.addEventListener('submit', function(e) {
+      const text = optionText.value.trim();
+      
+      if (!text) {
+        e.preventDefault();
+        optionText.focus();
+        optionText.style.borderColor = 'var(--destructive)';
+        
+        setTimeout(() => {
+          optionText.style.borderColor = '';
+        }, 2000);
+        
+        return false;
+      }
+      
+      // Trim whitespace
+      optionText.value = text;
+    });
+
+    // Focus on input on load
+    window.addEventListener('load', () => {
+      optionText.focus();
+    });
+  </script>
+</body>
+</html>

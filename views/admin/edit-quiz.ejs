@@ -1,82 +1,985 @@
-<%- include('../partials/head', { title: 'Edit Quiz' }) %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Quiz - <%= quiz.title %> - QuizMaster Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-<div class="admin-container">
-    <header class="admin-header">
-        <div>
-            <h1>Edit Quiz</h1>
-            <p class="subtitle"><%= quiz.title %></p>
+    :root {
+      --background: #ffffff;
+      --foreground: #0a0a0a;
+      --card: #ffffff;
+      --popover: #ffffff;
+      --primary: #2563eb;
+      --primary-foreground: #f8fafc;
+      --secondary: #f1f5f9;
+      --muted: #f1f5f9;
+      --muted-foreground: #64748b;
+      --accent: #f1f5f9;
+      --destructive: #ef4444;
+      --destructive-foreground: #f8fafc;
+      --border: #e2e8f0;
+      --input: #e2e8f0;
+      --ring: #2563eb;
+      --radius: 0.75rem;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: var(--foreground);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar - Consistent with previous */
+    .sidebar {
+      width: 280px;
+      min-height: 100vh;
+      border-right: 1px solid var(--border);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 50;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-logo {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .sidebar-title {
+      font-size: 20px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sidebar-content {
+      flex: 1;
+      padding: 16px 12px;
+      overflow-y: auto;
+    }
+
+    .sidebar-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      color: var(--muted-foreground);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .sidebar-menu-item:hover {
+      background: var(--accent);
+      color: var(--foreground);
+    }
+
+    .sidebar-menu-item.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .sidebar-menu-item svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .sidebar-user-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-user-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .sidebar-user-role {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      overflow: auto;
+      background: #f8fafc;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 32px;
+      background: var(--background);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--muted-foreground);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover {
+      background: var(--secondary);
+      color: var(--foreground);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-secondary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: white;
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-secondary:hover {
+      background: var(--secondary);
+    }
+
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    /* Page Content */
+    .page-content {
+      padding: 32px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    .quiz-subtitle {
+      color: var(--muted-foreground);
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .quiz-meta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 6px 12px;
+      background: #eff6ff;
+      color: var(--primary);
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Form Card */
+    .form-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      margin-bottom: 24px;
+    }
+
+    .form-section {
+      padding: 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-section:last-child {
+      border-bottom: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .section-icon {
+      width: 40px;
+      height: 40px;
+      background: #eff6ff;
+      color: var(--primary);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .section-icon.settings {
+      background: #f0fdf4;
+      color: var(--success);
+    }
+
+    .section-icon.danger {
+      background: #fef2f2;
+      color: var(--destructive);
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+    }
+
+    /* Form Groups */
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--input);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-family: inherit;
+      background: white;
+      transition: all 0.2s;
+      color: #1e293b;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    select.form-control {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 40px;
+    }
+
+    /* Form Row */
+    .form-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 640px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Checkbox Styling */
+    .checkbox-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .checkbox-group:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .checkbox-content {
+      flex: 1;
+    }
+
+    .checkbox-label {
+      font-weight: 600;
+      color: #1e293b;
+      display: block;
+      margin-bottom: 4px;
+      cursor: pointer;
+    }
+
+    .checkbox-description {
+      font-size: 13px;
+      color: var(--muted-foreground);
+      line-height: 1.4;
+    }
+
+    /* Form Actions */
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 32px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .form-actions-left {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-save {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-save:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-questions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: white;
+      color: #334155;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-questions:hover {
+      background: var(--secondary);
+      border-color: #cbd5e1;
+    }
+
+    /* Danger Zone */
+    .danger-zone {
+      background: white;
+      border: 1px solid #fecaca;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .danger-zone .form-section {
+      border-bottom: none;
+    }
+
+    .danger-content {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .danger-text {
+      flex: 1;
+    }
+
+    .danger-title {
+      color: #991b1b;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .danger-description {
+      color: #7f1d1d;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .btn-danger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: white;
+      color: var(--destructive);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-danger:hover {
+      background: #fef2f2;
+      border-color: #f87171;
+    }
+
+    /* Status Indicator */
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .status-published {
+      color: var(--success);
+    }
+    .status-published .status-dot {
+      background: var(--success);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .status-draft {
+      color: var(--muted-foreground);
+    }
+    .status-draft .status-dot {
+      background: #cbd5e1;
+    }
+
+    /* Tooltip */
+    .tooltip-trigger {
+      display: inline-flex;
+      margin-left: 6px;
+      cursor: help;
+      color: var(--muted-foreground);
+    }
+
+    .tooltip-trigger:hover {
+      color: var(--primary);
+    }
+
+    /* Animations */
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-slide-up {
+      animation: slideUp 0.4s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .main-content {
+        margin-left: 0;
+      }
+      .page-content {
+        padding: 20px;
+      }
+      .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .form-actions-left {
+        justify-content: stretch;
+      }
+      .form-actions-left a,
+      .form-actions-left button {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">Q</div>
+        <span class="sidebar-title">QuizMaster Admin</span>
+      </div>
+
+      <nav class="sidebar-content">
+        <div class="sidebar-menu">
+          <a href="/admin" class="sidebar-menu-item">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="/admin/create-quiz" class="sidebar-menu-item">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="16"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            <span>Create Quiz</span>
+          </a>
+          <a href="/admin/quizzes" class="sidebar-menu-item active">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span>All Quizzes</span>
+          </a>
         </div>
-        <a href="/admin" class="btn btn-secondary">← Back to Dashboard</a>
-    </header>
+      </nav>
 
-    <div class="admin-content">
-        <form action="/admin/edit-quiz/<%= quiz.id %>" method="POST" class="admin-form">
-            <div class="form-section">
-                <h3>Quiz Details</h3>
-                
-                <div class="form-group">
-                    <label for="title">Quiz Title *</label>
-                    <input type="text" id="title" name="title" class="form-control" value="<%= quiz.title %>" required>
-                </div>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar">A</div>
+          <div class="sidebar-user-info">
+            <span class="sidebar-user-name">Admin User</span>
+            <span class="sidebar-user-role">Super Administrator</span>
+          </div>
+        </div>
+      </div>
+    </aside>
 
-                <div class="form-group">
-                    <label for="description">Description</label>
-                    <textarea id="description" name="description" class="form-control" rows="3"><%= quiz.description || '' %></textarea>
-                </div>
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <a href="/admin" class="back-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"></path>
+            </svg>
+            Back to Dashboard
+          </a>
+        </div>
 
-                <div class="form-group">
-                    <label for="instructions">Instructions</label>
-                    <textarea id="instructions" name="instructions" class="form-control" rows="3"><%= quiz.instructions || '' %></textarea>
-                </div>
+        <div class="topbar-actions">
+          <a href="/admin/quiz-questions/<%= quiz.id %>" class="btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line>
+              <line x1="3" y1="12" x2="3.01" y2="12"></line>
+              <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+            Manage Questions
+          </a>
+        </div>
+      </header>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="badgeId">Badge</label>
-                        <select id="badgeId" name="badgeId" class="form-control">
-                            <option value="">-- None --</option>
-                            <% badges.forEach(badge => { %>
-                                <option value="<%= badge.id %>" <%= quiz.badge_id === badge.id ? 'selected' : '' %>>
-                                    <%= badge.name %>
-                                </option>
-                            <% }); %>
-                        </select>
-                    </div>
+      <!-- Page Content -->
+      <div class="page-content animate-slide-up">
+        <!-- Header with Status -->
+        <div class="page-header">
+          <h1 class="page-title">Edit Quiz</h1>
+          <p class="quiz-subtitle"><%= quiz.title %></p>
+          
+          <div class="quiz-meta-badge">
+            <% if (quiz.is_published) { %>
+              <span class="status-indicator status-published">
+                <span class="status-dot"></span>
+                Published
+              </span>
+            <% } else { %>
+              <span class="status-indicator status-draft">
+                <span class="status-dot"></span>
+                Draft
+              </span>
+            <% } %>
+            <span style="color: #cbd5e1;">•</span>
+            <span>ID: #<%= quiz.id %></span>
+            <span style="color: #cbd5e1;">•</span>
+            <span><%= quiz.question_count || 0 %> questions</span>
+          </div>
+        </div>
 
-                    <div class="form-group">
-                        <label for="timeLimit">Time Limit (minutes)</label>
-                        <input type="number" id="timeLimit" name="timeLimit" class="form-control" value="<%= quiz.time_limit_minutes %>" min="1">
-                    </div>
-                </div>
+        <!-- Main Edit Form -->
+        <form action="/admin/edit-quiz/<%= quiz.id %>" method="POST" class="form-card">
+          <!-- Quiz Details Section -->
+          <div class="form-section">
+            <div class="section-header">
+              <div class="section-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-title">Quiz Details</h2>
+                <p class="section-subtitle">Basic information and content</p>
+              </div>
             </div>
 
-            <div class="form-section">
-                <h3>Settings</h3>
-                
-                <div class="form-group checkbox">
-                    <input type="checkbox" id="isPublished" name="isPublished" class="form-check" <%= quiz.is_published ? 'checked' : '' %>>
-                    <label for="isPublished">Published (visible to users)</label>
-                </div>
-
-                <div class="form-group checkbox">
-                    <input type="checkbox" id="isActive" name="isActive" class="form-check" <%= quiz.is_active ? 'checked' : '' %>>
-                    <label for="isActive">Active</label>
-                </div>
+            <div class="form-group">
+              <label class="form-label" for="title">Quiz Title *</label>
+              <input type="text" id="title" name="title" class="form-control" value="<%= quiz.title %>" required placeholder="Enter quiz title...">
             </div>
 
-            <div class="form-actions">
-                <button type="submit" class="btn btn-primary">Update Quiz</button>
-                <a href="/admin/quiz-questions/<%= quiz.id %>" class="btn btn-secondary">Manage Questions</a>
+            <div class="form-group">
+              <label class="form-label" for="description">Description</label>
+              <textarea id="description" name="description" class="form-control" rows="3" placeholder="Brief description of the quiz..."><%= quiz.description || '' %></textarea>
             </div>
+
+            <div class="form-group">
+              <label class="form-label" for="instructions">Instructions</label>
+              <textarea id="instructions" name="instructions" class="form-control" rows="3" placeholder="Instructions for quiz takers..."><%= quiz.instructions || '' %></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="badgeId">
+                  Completion Badge
+                  <svg class="tooltip-trigger" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Badge awarded to users who complete this quiz">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                </label>
+                <select id="badgeId" name="badgeId" class="form-control">
+                  <option value="">-- No Badge --</option>
+                  <% if (badges && badges.length > 0) { %>
+                    <% badges.forEach(badge => { %>
+                      <option value="<%= badge.id %>" <%= quiz.badge_id == badge.id ? 'selected' : '' %>>
+                        <%= badge.name %>
+                      </option>
+                    <% }); %>
+                  <% } %>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="timeLimit">Time Limit (minutes) *</label>
+                <input type="number" id="timeLimit" name="timeLimit" class="form-control" value="<%= quiz.time_limit_minutes || 10 %>" min="1" max="180" required>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings Section -->
+          <div class="form-section">
+            <div class="section-header">
+              <div class="section-icon settings">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-title">Visibility Settings</h2>
+                <p class="section-subtitle">Control quiz access and status</p>
+              </div>
+            </div>
+
+            <label class="checkbox-group">
+              <input type="checkbox" id="isPublished" name="isPublished" <%= quiz.is_published ? 'checked' : '' %>>
+              <div class="checkbox-content">
+                <span class="checkbox-label">Published</span>
+                <span class="checkbox-description">Make this quiz visible to users. Unpublished quizzes are only visible to admins.</span>
+              </div>
+            </label>
+
+            <label class="checkbox-group">
+              <input type="checkbox" id="isActive" name="isActive" <%= quiz.is_active ? 'checked' : '' %>>
+              <div class="checkbox-content">
+                <span class="checkbox-label">Active</span>
+                <span class="checkbox-description">Allow users to take this quiz. Inactive quizzes are visible but cannot be started.</span>
+              </div>
+            </label>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="form-actions">
+            <div class="form-actions-left">
+              <a href="/admin/quiz-questions/<%= quiz.id %>" class="btn-questions">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+                Manage Questions
+              </a>
+            </div>
+            <button type="submit" class="btn-save">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              Save Changes
+            </button>
+          </div>
         </form>
 
+        <!-- Danger Zone -->
         <div class="danger-zone">
-            <h3>Danger Zone</h3>
-            <p>Deleting this quiz will also delete all questions and options associated with it.</p>
-            <form action="/admin/delete-quiz/<%= quiz.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this quiz?');">
-                <button type="submit" class="btn btn-danger">Delete Quiz</button>
-            </form>
-        </div>
-    </div>
-</div>
+          <div class="form-section">
+            <div class="section-header">
+              <div class="section-icon danger">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                  <line x1="12" y1="9" x2="12" y2="13"></line>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-title" style="color: #991b1b;">Danger Zone</h2>
+                <p class="section-subtitle">Destructive actions</p>
+              </div>
+            </div>
 
-<%- include('../partials/footer') %>
+            <div class="danger-content">
+              <div class="danger-text">
+                <div class="danger-title">Delete this quiz</div>
+                <div class="danger-description">
+                  Once you delete a quiz, there is no going back. This will permanently delete the quiz "<strong><%= quiz.title %></strong>" and all associated questions, options, and attempt history. Please be certain.
+                </div>
+              </div>
+              <form action="/admin/delete-quiz/<%= quiz.id %>" method="POST" onsubmit="return confirmDelete(event, '<%= quiz.title %>')">
+                <button type="submit" class="btn-danger">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                  Delete Quiz
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Enhanced delete confirmation
+    function confirmDelete(event, quizTitle) {
+      const confirmed = confirm(
+        `⚠️ WARNING: Delete Quiz?\n\n` +
+        `You are about to delete "${quizTitle}".\n\n` +
+        `This will permanently remove:\n` +
+        `• All quiz questions\n` +
+        `• All answer options\n` +
+        `• All user attempts and scores\n` +
+        `• Associated badges and achievements\n\n` +
+        `This action cannot be undone. Are you absolutely sure?`
+      );
+      
+      if (!confirmed) {
+        event.preventDefault();
+        return false;
+      }
+      return true;
+    }
+
+    // Auto-resize textareas
+    const textareas = document.querySelectorAll('textarea');
+    textareas.forEach(textarea => {
+      textarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.max(100, this.scrollHeight) + 'px';
+      });
+      // Trigger on load
+      textarea.dispatchEvent(new Event('input'));
+    });
+
+    // Visual feedback for checkboxes
+    const checkboxGroups = document.querySelectorAll('.checkbox-group');
+    checkboxGroups.forEach(group => {
+      const checkbox = group.querySelector('input[type="checkbox"]');
+      checkbox.addEventListener('change', function() {
+        if (this.checked) {
+          group.style.borderColor = 'rgba(37, 99, 235, 0.3)';
+          group.style.background = '#eff6ff';
+        } else {
+          group.style.borderColor = 'var(--border)';
+          group.style.background = '#f8fafc';
+        }
+      });
+      // Set initial state
+      checkbox.dispatchEvent(new Event('change'));
+    });
+  </script>
+</body>
+</html>
