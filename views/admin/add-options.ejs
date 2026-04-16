@@ -1,61 +1,1014 @@
-<%- include('../partials/head', { title: 'Add Options' }) %>
-
-<div class="admin-container">
-    <h1>Add Answer Options</h1>
-    <p class="form-subtitle">Question: <%= question.question_text %></p>
-    
-    <form action="/admin/add-options/<%= questionId %>" method="POST" class="admin-form" id="optionsForm">
-        <div id="optionsContainer">
-            <div class="option-input-group">
-                <div class="form-group">
-                    <label>Option A</label>
-                    <input type="text" name="options[]" required>
-                </div>
-                <label class="radio-label">
-                    <input type="radio" name="correctOption" value="1" required>
-                    Correct Answer
-                </label>
-            </div>
-            
-            <div class="option-input-group">
-                <div class="form-group">
-                    <label>Option B</label>
-                    <input type="text" name="options[]" required>
-                </div>
-                <label class="radio-label">
-                    <input type="radio" name="correctOption" value="2">
-                    Correct Answer
-                </label>
-            </div>
-        </div>
-
-        <button type="button" class="btn btn-secondary" onclick="addOption()">+ Add Another Option</button>
-        
-        <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Save Options</button>
-        </div>
-    </form>
-</div>
-
-<script>
-    let optionCount = 2;
-    function addOption() {
-        optionCount++;
-        const container = document.getElementById('optionsContainer');
-        const newOption = document.createElement('div');
-        newOption.className = 'option-input-group';
-        newOption.innerHTML = `
-            <div class="form-group">
-                <label>Option ${String.fromCharCode(64 + optionCount)}</label>
-                <input type="text" name="options[]" required>
-            </div>
-            <label class="radio-label">
-                <input type="radio" name="correctOption" value="${optionCount}">
-                Correct Answer
-            </label>
-        `;
-        container.appendChild(newOption);
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Answer Options - QuizMaster Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-</script>
 
-<%- include('../partials/footer') %>
+    :root {
+      --background: #ffffff;
+      --foreground: #0a0a0a;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-foreground: #f8fafc;
+      --secondary: #f1f5f9;
+      --muted: #f1f5f9;
+      --muted-foreground: #64748b;
+      --accent: #f1f5f9;
+      --destructive: #ef4444;
+      --destructive-foreground: #f8fafc;
+      --border: #e2e8f0;
+      --input: #e2e8f0;
+      --ring: #2563eb;
+      --radius: 0.75rem;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: var(--foreground);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar - Consistent Design */
+    .sidebar {
+      width: 280px;
+      min-height: 100vh;
+      border-right: 1px solid var(--border);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 50;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-logo {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .sidebar-title {
+      font-size: 20px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sidebar-content {
+      flex: 1;
+      padding: 16px 12px;
+      overflow-y: auto;
+    }
+
+    .sidebar-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      color: var(--muted-foreground);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .sidebar-menu-item:hover {
+      background: var(--accent);
+      color: var(--foreground);
+    }
+
+    .sidebar-menu-item.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .sidebar-menu-item svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .sidebar-user-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-user-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .sidebar-user-role {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      overflow: auto;
+      background: #f8fafc;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 32px;
+      background: var(--background);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--muted-foreground);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover {
+      background: var(--secondary);
+      color: var(--foreground);
+    }
+
+    /* Page Content */
+    .page-content {
+      padding: 32px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .question-context {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .question-icon {
+      width: 40px;
+      height: 40px;
+      background: #eff6ff;
+      color: var(--primary);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .question-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted-foreground);
+      margin-bottom: 4px;
+    }
+
+    .question-text {
+      font-size: 16px;
+      color: #1e293b;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+
+    /* Form Card */
+    .form-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .form-header {
+      padding: 24px 32px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .form-header-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .form-header-icon {
+      width: 40px;
+      height: 40px;
+      background: #f0fdf4;
+      color: var(--success);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .form-header-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .form-header-subtitle {
+      font-size: 13px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+    }
+
+    .form-body {
+      padding: 32px;
+    }
+
+    /* Option Rows */
+    .options-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      transition: all 0.2s;
+      animation: slideIn 0.3s ease;
+    }
+
+    .option-row:hover {
+      border-color: #cbd5e1;
+      background: #f1f5f9;
+    }
+
+    .option-row.correct {
+      border-color: var(--success);
+      background: #f0fdf4;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+
+    .option-letter {
+      width: 36px;
+      height: 36px;
+      background: white;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #64748b;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    .option-row.correct .option-letter {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    .option-input-wrapper {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .option-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--input);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-family: inherit;
+      background: white;
+      transition: all 0.2s;
+    }
+
+    .option-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .option-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .correct-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .correct-toggle:hover {
+      background: var(--secondary);
+      border-color: #cbd5e1;
+    }
+
+    .correct-toggle input[type="radio"] {
+      display: none;
+    }
+
+    .correct-toggle.selected {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    .correct-toggle.selected svg {
+      display: block;
+    }
+
+    .check-icon {
+      display: none;
+      width: 14px;
+      height: 14px;
+    }
+
+    .delete-btn {
+      padding: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted-foreground);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .delete-btn:hover {
+      background: #fef2f2;
+      color: var(--destructive);
+    }
+
+    /* Add Button */
+    .add-option-btn {
+      width: 100%;
+      padding: 12px;
+      background: white;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted-foreground);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .add-option-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    /* Form Actions */
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 24px 32px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-secondary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: white;
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-secondary:hover {
+      background: var(--secondary);
+    }
+
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Info Box */
+    .info-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px 20px;
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      border-radius: var(--radius);
+      margin-top: 24px;
+      color: #1e40af;
+      font-size: 14px;
+    }
+
+    .info-box svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .info-box strong {
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+
+    /* Validation Error */
+    .error-message {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: var(--radius);
+      color: #991b1b;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .error-message.show {
+      display: flex;
+    }
+
+    /* Animations */
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-slide-up {
+      animation: slideUp 0.4s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .main-content {
+        margin-left: 0;
+      }
+      .page-content {
+        padding: 20px;
+      }
+      .option-row {
+        flex-wrap: wrap;
+      }
+      .option-actions {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+        margin-top: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">Q</div>
+        <span class="sidebar-title">QuizMaster Admin</span>
+      </div>
+
+      <nav class="sidebar-content">
+        <div class="sidebar-menu">
+          <a href="/admin" class="sidebar-menu-item">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="/admin/create-quiz" class="sidebar-menu-item">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="16"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            <span>Create Quiz</span>
+          </a>
+          <a href="/admin/quizzes" class="sidebar-menu-item active">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span>All Quizzes</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar">A</div>
+          <div class="sidebar-user-info">
+            <span class="sidebar-user-name">Admin User</span>
+            <span class="sidebar-user-role">Super Administrator</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <a href="/admin/edit-question/<%= questionId %>" class="back-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"></path>
+            </svg>
+            Back to Question
+          </a>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="page-content animate-slide-up">
+        <div class="page-header">
+          <h1 class="page-title">Add Answer Options</h1>
+        </div>
+
+        <!-- Question Context -->
+        <div class="question-context">
+          <div class="question-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="question-label">Parent Question</div>
+            <div class="question-text"><%= question.question_text %></div>
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div class="error-message" id="errorMessage">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+          <span id="errorText">Please fill in all option texts and select a correct answer.</span>
+        </div>
+
+        <!-- Form -->
+        <form action="/admin/add-options/<%= questionId %>" method="POST" id="optionsForm" class="form-card">
+          <div class="form-header">
+            <div class="form-header-content">
+              <div class="form-header-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                  <path d="M2 17l10 5 10-5"></path>
+                  <path d="M2 12l10 5 10-5"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="form-header-title">Answer Options</div>
+                <div class="form-header-subtitle">Add multiple options and mark the correct one</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-body">
+            <div class="options-container" id="optionsContainer">
+              <!-- Option A -->
+              <div class="option-row" data-index="1">
+                <div class="option-letter">A</div>
+                <div class="option-input-wrapper">
+                  <input type="text" name="options[]" class="option-input" placeholder="Enter option text..." required autocomplete="off">
+                </div>
+                <div class="option-actions">
+                  <label class="correct-toggle">
+                    <input type="radio" name="correctOption" value="1" required>
+                    <svg class="check-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>Correct</span>
+                  </label>
+                  <button type="button" class="delete-btn" onclick="removeOption(this)" title="Remove option">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Option B -->
+              <div class="option-row" data-index="2">
+                <div class="option-letter">B</div>
+                <div class="option-input-wrapper">
+                  <input type="text" name="options[]" class="option-input" placeholder="Enter option text..." required autocomplete="off">
+                </div>
+                <div class="option-actions">
+                  <label class="correct-toggle">
+                    <input type="radio" name="correctOption" value="2">
+                    <svg class="check-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>Correct</span>
+                  </label>
+                  <button type="button" class="delete-btn" onclick="removeOption(this)" title="Remove option">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="add-option-btn" onclick="addOption()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Add Another Option
+            </button>
+          </div>
+
+          <div class="form-actions">
+            <a href="/admin/edit-question/<%= questionId %>" class="btn-secondary">Cancel</a>
+            <button type="submit" class="btn-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              Save Options
+            </button>
+          </div>
+        </form>
+
+        <!-- Info Box -->
+        <div class="info-box">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <div>
+            <strong>Tip:</strong> You must add at least 2 options and select exactly one correct answer. Options can be reordered by changing their letters (A, B, C...) and will be displayed to users in that order.
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let optionCount = 2;
+
+    function addOption() {
+      optionCount++;
+      const container = document.getElementById('optionsContainer');
+      const newOption = document.createElement('div');
+      newOption.className = 'option-row';
+      newOption.setAttribute('data-index', optionCount);
+      newOption.innerHTML = `
+        <div class="option-letter">${String.fromCharCode(64 + optionCount)}</div>
+        <div class="option-input-wrapper">
+          <input type="text" name="options[]" class="option-input" placeholder="Enter option text..." required autocomplete="off">
+        </div>
+        <div class="option-actions">
+          <label class="correct-toggle">
+            <input type="radio" name="correctOption" value="${optionCount}">
+            <svg class="check-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Correct</span>
+          </label>
+          <button type="button" class="delete-btn" onclick="removeOption(this)" title="Remove option">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
+        </div>
+      `;
+      container.appendChild(newOption);
+      
+      // Focus the new input
+      setTimeout(() => {
+        newOption.querySelector('.option-input').focus();
+      }, 100);
+      
+      updateLettering();
+    }
+
+    function removeOption(btn) {
+      const row = btn.closest('.option-row');
+      const container = document.getElementById('optionsContainer');
+      
+      // Don't allow removing if only 2 options left
+      if (container.children.length <= 2) {
+        showError('You must have at least 2 options');
+        return;
+      }
+      
+      // Check if this was the selected correct answer
+      const radio = row.querySelector('input[type="radio"]');
+      const wasSelected = radio.checked;
+      
+      row.remove();
+      
+      // If we removed the selected correct answer, select the first one
+      if (wasSelected) {
+        const firstRadio = container.querySelector('input[type="radio"]');
+        if (firstRadio) {
+          firstRadio.checked = true;
+          firstRadio.closest('.option-row').classList.add('correct');
+        }
+      }
+      
+      updateLettering();
+    }
+
+    function updateLettering() {
+      const rows = document.querySelectorAll('.option-row');
+      rows.forEach((row, index) => {
+        const letter = String.fromCharCode(65 + index);
+        row.querySelector('.option-letter').textContent = letter;
+        row.setAttribute('data-index', index + 1);
+        
+        // Update radio value
+        const radio = row.querySelector('input[type="radio"]');
+        radio.value = index + 1;
+      });
+      optionCount = rows.length;
+    }
+
+    // Handle correct answer selection visual feedback
+    document.addEventListener('change', function(e) {
+      if (e.target.name === 'correctOption') {
+        // Remove correct class from all
+        document.querySelectorAll('.option-row').forEach(row => {
+          row.classList.remove('correct');
+          row.querySelector('.correct-toggle').classList.remove('selected');
+        });
+        
+        // Add to selected
+        const selectedRow = e.target.closest('.option-row');
+        if (selectedRow) {
+          selectedRow.classList.add('correct');
+          e.target.closest('.correct-toggle').classList.add('selected');
+        }
+        
+        hideError();
+      }
+    });
+
+    // Form validation
+    document.getElementById('optionsForm').addEventListener('submit', function(e) {
+      const options = document.querySelectorAll('input[name="options[]"]');
+      const correctOption = document.querySelector('input[name="correctOption"]:checked');
+      
+      // Check all options filled
+      let emptyOptions = false;
+      options.forEach(opt => {
+        if (!opt.value.trim()) {
+          emptyOptions = true;
+          opt.style.borderColor = 'var(--destructive)';
+          setTimeout(() => {
+            opt.style.borderColor = '';
+          }, 2000);
+        }
+      });
+      
+      if (emptyOptions) {
+        e.preventDefault();
+        showError('Please fill in all option texts');
+        return false;
+      }
+      
+      if (!correctOption) {
+        e.preventDefault();
+        showError('Please select a correct answer');
+        return false;
+      }
+      
+      // Trim all inputs
+      options.forEach(opt => {
+        opt.value = opt.value.trim();
+      });
+    });
+
+    function showError(message) {
+      const errorBox = document.getElementById('errorMessage');
+      const errorText = document.getElementById('errorText');
+      errorText.textContent = message;
+      errorBox.classList.add('show');
+      
+      setTimeout(() => {
+        errorBox.classList.remove('show');
+      }, 5000);
+    }
+
+    function hideError() {
+      document.getElementById('errorMessage').classList.remove('show');
+    }
+
+    // Auto-select first option if none selected on load
+    window.addEventListener('load', function() {
+      const radios = document.querySelectorAll('input[name="correctOption"]');
+      let checked = false;
+      radios.forEach(radio => {
+        if (radio.checked) {
+          checked = true;
+          radio.closest('.option-row').classList.add('correct');
+          radio.closest('.correct-toggle').classList.add('selected');
+        }
+      });
+      
+      if (!checked && radios.length > 0) {
+        radios[0].checked = true;
+        radios[0].closest('.option-row').classList.add('correct');
+        radios[0].closest('.correct-toggle').classList.add('selected');
+      }
+    });
+  </script>
+</body>
+</html>
