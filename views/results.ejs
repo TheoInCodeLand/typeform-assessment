@@ -1,0 +1,73 @@
+<%- include('partials/head', { title: 'Quiz Results' }) %>
+
+<div class="results-container">
+    <% if (badge) { %>
+        <!-- Success State with Badge -->
+        <div class="success-state">
+            <div class="confetti-container" id="confetti"></div>
+            
+            <div class="badge-container">
+                <div class="badge-glow"></div>
+                <div class="badge-image">
+                    🏆
+                </div>
+            </div>
+            
+            <h1 class="success-title">Congratulations!</h1>
+            <p class="success-message">You have unlocked a badge</p>
+            
+            <div class="badge-details">
+                <h2 class="badge-name"><%= badge.name %></h2>
+                <p class="badge-description"><%= badge.description %></p>
+            </div>
+
+            <div class="score-summary perfect">
+                <span class="score-label">Perfect Score!</span>
+                <span class="score-value"><%= attempt.score %>/<%= attempt.total_questions %></span>
+            </div>
+        </div>
+    <% } else { %>
+        <!-- Completed but no badge -->
+        <div class="completed-state">
+            <div class="completion-icon">📋</div>
+            <h1 class="completed-title">Quiz Completed!</h1>
+            
+            <div class="score-summary">
+                <span class="score-label">Your Score</span>
+                <span class="score-value"><%= attempt.score %>/<%= attempt.total_questions %></span>
+            </div>
+
+            <p class="encouragement-text">
+                <%= attempt.score === attempt.total_questions ? 'Perfect!' : 'Good effort! Try again to earn the badge.' %>
+            </p>
+        </div>
+    <% } %>
+
+    <div class="actions">
+        <a href="/" class="btn btn-primary">Take Another Quiz</a>
+        <% if (!badge) { %>
+            <form action="/start/<%= quiz.id %>" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-secondary">Retry Quiz</button>
+            </form>
+        <% } %>
+    </div>
+
+    <!-- Answer Review -->
+    <div class="review-section">
+        <h3>Review Your Answers</h3>
+        <% attempt.detailedAnswers.forEach((answer, index) => { %>
+            <div class="review-item <%= answer.is_correct ? 'correct' : 'incorrect' %>">
+                <div class="review-question">
+                    <span class="review-number"><%= index + 1 %></span>
+                    <%= answer.question_text %>
+                </div>
+                <div class="review-answer">
+                    Your answer: <%= answer.selected_answer %>
+                    <%= answer.is_correct ? '✓' : '✗' %>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

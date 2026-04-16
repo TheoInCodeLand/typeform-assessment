@@ -1,0 +1,422 @@
+<%- include('partials/head') %>
+
+<div class="profile-container">
+    <div class="profile-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px; border-radius: 12px; color: white; margin-bottom: 30px;">
+        <div class="profile-header-content">
+            <% if (user.avatar_url) { %>
+                <img src="<%= user.avatar_url %>" alt="Avatar" class="profile-avatar">
+            <% } else { %>
+                <div class="profile-avatar-placeholder">
+                    <%= user.username.charAt(0).toUpperCase() %>
+                </div>
+            <% } %>
+            <div class="profile-info">
+                <h1><%= user.full_name || user.username %></h1>
+                <p class="username">@<%= user.username %></p>
+                <p class="bio"><%= user.bio || 'No bio yet' %></p>
+                <div class="profile-stats">
+                    <div class="stat">
+                        <span class="stat-value"><%= stats.total_attempts || 0 %></span>
+                        <span class="stat-label">Attempts</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value"><%= stats.quizzes_attempted || 0 %></span>
+                        <span class="stat-label">Quizzes</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value"><%= (stats.average_score || 0).toFixed(1) %>%</span>
+                        <span class="stat-label">Avg Score</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value"><%= stats.total_badges || 0 %></span>
+                        <span class="stat-label">Badges</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <% if (isOwnProfile && session.userId === user.id) { %>
+        <div class="edit-profile-btn">
+            <button class="btn btn-primary" onclick="toggleEditProfile()">Edit Profile</button>
+        </div>
+
+        <div id="editProfileForm" class="profile-form" style="display: none; margin-bottom: 30px;">
+            <h3>Edit Your Profile</h3>
+            <form onsubmit="updateProfile(event)">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" name="fullName" value="<%= user.full_name || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="bio">Bio</label>
+                    <textarea id="bio" name="bio"><%= user.bio || '' %></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="avatarUrl">Avatar URL</label>
+                    <input type="url" id="avatarUrl" name="avatarUrl" value="<%= user.avatar_url || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="difficulty">Preferred Difficulty</label>
+                    <select id="difficulty" name="difficulty">
+                        <option value="easy" <%= user.preferred_difficulty === 'easy' ? 'selected' : '' %>>Easy</option>
+                        <option value="medium" <%= user.preferred_difficulty === 'medium' ? 'selected' : '' %>>Medium</option>
+                        <option value="hard" <%= user.preferred_difficulty === 'hard' ? 'selected' : '' %>>Hard</option>
+                        <option value="expert" <%= user.preferred_difficulty === 'expert' ? 'selected' : '' %>>Expert</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success">Save Changes</button>
+                <button type="button" class="btn btn-secondary" onclick="toggleEditProfile()">Cancel</button>
+            </form>
+        </div>
+    <% } %>
+
+    <div class="profile-content">
+        <div class="profile-section achievements">
+            <h2>🏆 Achievements</h2>
+            <div class="badges-grid">
+                <% if (badges && badges.length > 0) { %>
+                    <% badges.forEach(badge => { %>
+                        <div class="badge-card">
+                            <div class="badge-icon" style="background-color: <%= badge.color %>;">
+                                <%= badge.image_url %>
+                            </div>
+                            <h4><%= badge.name %></h4>
+                            <p><%= badge.description %></p>
+                            <small>Earned: <%= new Date(badge.earned_at).toLocaleDateString() %></small>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <p>No achievements yet. Keep taking quizzes to earn badges!</p>
+                <% } %>
+            </div>
+        </div>
+
+        <div class="profile-section recent-attempts">
+            <h2>📝 Recent Attempts</h2>
+            <% if (history && history.length > 0) { %>
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Quiz</th>
+                            <th>Category</th>
+                            <th>Score</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% history.forEach(attempt => { %>
+                            <tr>
+                                <td><strong><%= attempt.title %></strong></td>
+                                <td><%= attempt.category || 'General' %></td>
+                                <td>
+                                    <span class="score-badge <%= attempt.passed ? 'passed' : 'failed' %>">
+                                        <%= attempt.percentage_score.toFixed(1) %>%
+                                    </span>
+                                </td>
+                                <td><%= new Date(attempt.completed_at).toLocaleDateString() %></td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            <% } else { %>
+                <p>No quiz attempts yet.</p>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<style>
+.profile-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.profile-header {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.profile-header-content {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+.profile-avatar, .profile-avatar-placeholder {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 50px;
+    font-weight: bold;
+    border: 3px solid white;
+    flex-shrink: 0;
+}
+
+.profile-info h1 {
+    margin: 0 0 10px 0;
+    font-size: 32px;
+}
+
+.username {
+    font-size: 18px;
+    opacity: 0.9;
+    margin: 0;
+}
+
+.bio {
+    font-size: 16px;
+    opacity: 0.85;
+    margin: 10px 0 20px 0;
+}
+
+.profile-stats {
+    display: flex;
+    gap: 30px;
+    margin-top: 20px;
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat-value {
+    display: block;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.stat-label {
+    display: block;
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+.profile-content {
+    display: grid;
+    gap: 40px;
+    margin-top: 40px;
+}
+
+.profile-section h2 {
+    color: #333;
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+.badges-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 20px;
+}
+
+.badge-card {
+    background: white;
+    border: 2px solid #667eea;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.badge-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(102, 126, 234, 0.2);
+}
+
+.badge-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    margin: 0 auto 10px;
+    color: white;
+}
+
+.badge-card h4 {
+    margin: 10px 0;
+    color: #333;
+}
+
+.badge-card p {
+    font-size: 13px;
+    color: #666;
+    margin: 5px 0;
+}
+
+.badge-card small {
+    color: #999;
+}
+
+.profile-form {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    border: 2px solid #667eea;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.results-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.results-table th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+}
+
+.results-table td {
+    padding: 15px;
+    border-bottom: 1px solid #ddd;
+}
+
+.results-table tbody tr:hover {
+    background: #f9f9f9;
+}
+
+.score-badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.score-badge.passed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.score-badge.failed {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-success {
+    background: #28a745;
+    color: white;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .profile-header-content {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .profile-stats {
+        justify-content: center;
+        gap: 20px;
+    }
+
+    .badges-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    }
+
+    .profile-avatar, .profile-avatar-placeholder {
+        width: 100px;
+        height: 100px;
+    }
+}
+</style>
+
+<script>
+function toggleEditProfile() {
+    const form = document.getElementById('editProfileForm');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+async function updateProfile(event) {
+    event.preventDefault();
+    
+    const userId = '<%= user.id %>';
+    const fullName = document.getElementById('fullName').value;
+    const bio = document.getElementById('bio').value;
+    const avatarUrl = document.getElementById('avatarUrl').value;
+    const difficulty = document.getElementById('difficulty').value;
+
+    try {
+        const response = await fetch(`/users/profile/${userId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                fullName,
+                bio,
+                avatarUrl,
+                preferredDifficulty: difficulty
+            })
+        });
+
+        const data = await response.json();
+        if (data.success) {
+            alert('Profile updated successfully!');
+            location.reload();
+        } else {
+            alert('Error updating profile: ' + data.error);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error updating profile');
+    }
+}
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,61 @@
+<%- include('../partials/head', { title: 'Add Options' }) %>
+
+<div class="admin-container">
+    <h1>Add Answer Options</h1>
+    <p class="form-subtitle">Question: <%= question.question_text %></p>
+    
+    <form action="/admin/add-options/<%= questionId %>" method="POST" class="admin-form" id="optionsForm">
+        <div id="optionsContainer">
+            <div class="option-input-group">
+                <div class="form-group">
+                    <label>Option A</label>
+                    <input type="text" name="options[]" required>
+                </div>
+                <label class="radio-label">
+                    <input type="radio" name="correctOption" value="1" required>
+                    Correct Answer
+                </label>
+            </div>
+            
+            <div class="option-input-group">
+                <div class="form-group">
+                    <label>Option B</label>
+                    <input type="text" name="options[]" required>
+                </div>
+                <label class="radio-label">
+                    <input type="radio" name="correctOption" value="2">
+                    Correct Answer
+                </label>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-secondary" onclick="addOption()">+ Add Another Option</button>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Options</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    let optionCount = 2;
+    function addOption() {
+        optionCount++;
+        const container = document.getElementById('optionsContainer');
+        const newOption = document.createElement('div');
+        newOption.className = 'option-input-group';
+        newOption.innerHTML = `
+            <div class="form-group">
+                <label>Option ${String.fromCharCode(64 + optionCount)}</label>
+                <input type="text" name="options[]" required>
+            </div>
+            <label class="radio-label">
+                <input type="radio" name="correctOption" value="${optionCount}">
+                Correct Answer
+            </label>
+        `;
+        container.appendChild(newOption);
+    }
+</script>
+
+<%- include('../partials/footer') %>

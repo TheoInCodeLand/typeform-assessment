@@ -1,0 +1,27 @@
+<%- include('partials/head', { title: 'Welcome to Quiz Challenge' }) %>
+
+<div class="landing-container">
+    <div class="hero-section">
+        <h1 class="hero-title">Test Your Knowledge</h1>
+        <p class="hero-subtitle">Challenge yourself with our interactive quizzes and earn exclusive badges!</p>
+    </div>
+
+    <div class="quizzes-grid">
+        <% quizzes.forEach(quiz => { %>
+            <div class="quiz-card">
+                <div class="quiz-card-content">
+                    <h3 class="quiz-title"><%= quiz.title %></h3>
+                    <p class="quiz-description"><%= quiz.description %></p>
+                    <div class="quiz-meta">
+                        <span class="quiz-time">⏱️ <%= quiz.time_limit_minutes %> minutes</span>
+                    </div>
+                    <form action="/start/<%= quiz.id %>" method="POST">
+                        <button type="submit" class="btn btn-primary btn-full">Start Quiz</button>
+                    </form>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

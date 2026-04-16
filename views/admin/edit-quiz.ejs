@@ -1,0 +1,82 @@
+<%- include('../partials/head', { title: 'Edit Quiz' }) %>
+
+<div class="admin-container">
+    <header class="admin-header">
+        <div>
+            <h1>Edit Quiz</h1>
+            <p class="subtitle"><%= quiz.title %></p>
+        </div>
+        <a href="/admin" class="btn btn-secondary">← Back to Dashboard</a>
+    </header>
+
+    <div class="admin-content">
+        <form action="/admin/edit-quiz/<%= quiz.id %>" method="POST" class="admin-form">
+            <div class="form-section">
+                <h3>Quiz Details</h3>
+                
+                <div class="form-group">
+                    <label for="title">Quiz Title *</label>
+                    <input type="text" id="title" name="title" class="form-control" value="<%= quiz.title %>" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" class="form-control" rows="3"><%= quiz.description || '' %></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="instructions">Instructions</label>
+                    <textarea id="instructions" name="instructions" class="form-control" rows="3"><%= quiz.instructions || '' %></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="badgeId">Badge</label>
+                        <select id="badgeId" name="badgeId" class="form-control">
+                            <option value="">-- None --</option>
+                            <% badges.forEach(badge => { %>
+                                <option value="<%= badge.id %>" <%= quiz.badge_id === badge.id ? 'selected' : '' %>>
+                                    <%= badge.name %>
+                                </option>
+                            <% }); %>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="timeLimit">Time Limit (minutes)</label>
+                        <input type="number" id="timeLimit" name="timeLimit" class="form-control" value="<%= quiz.time_limit_minutes %>" min="1">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Settings</h3>
+                
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="isPublished" name="isPublished" class="form-check" <%= quiz.is_published ? 'checked' : '' %>>
+                    <label for="isPublished">Published (visible to users)</label>
+                </div>
+
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="isActive" name="isActive" class="form-check" <%= quiz.is_active ? 'checked' : '' %>>
+                    <label for="isActive">Active</label>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Quiz</button>
+                <a href="/admin/quiz-questions/<%= quiz.id %>" class="btn btn-secondary">Manage Questions</a>
+            </div>
+        </form>
+
+        <div class="danger-zone">
+            <h3>Danger Zone</h3>
+            <p>Deleting this quiz will also delete all questions and options associated with it.</p>
+            <form action="/admin/delete-quiz/<%= quiz.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this quiz?');">
+                <button type="submit" class="btn btn-danger">Delete Quiz</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

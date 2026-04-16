@@ -1,0 +1,87 @@
+<%- include('partials/head', { title: quiz.title }) %>
+
+<div class=\"quiz-wrapper\">
+    <!-- Quiz Header -->
+    <div class=\"quiz-header\">
+        <div class=\"quiz-header-left\">
+            <h1 class=\"quiz-title\"><%= quiz.title %></h1>
+        </div>
+        <button id=\"quitBtn\" class=\"btn btn-quit\" title=\"Exit Quiz\">
+            <span>✕</span>
+        </button>
+    </div>
+
+    <div class=\"quiz-container\">
+        <!-- Progress Bar -->
+        <div class=\"progress-bar-container\">
+            <div class=\"progress-bar\" style=\"width: <%= progress.percentage %>%\"></div>
+        </div>
+        
+        <!-- Quiz Info Bar -->
+        <div class=\"quiz-info-bar\">
+            <div class=\"quiz-progress-info\">
+                <span class=\"progress-text\">Question <strong><%= progress.current %></strong> of <strong><%= progress.total %></strong></span>
+                <div class=\"progress-dots\">
+                    <% for(let i = 0; i < progress.total; i++) { %>
+                        <span class=\"dot <%= i < progress.current ? 'completed' : (i === progress.current - 1 ? 'active' : '') %>\"></span>
+                    <% } %>
+                </div>
+            </div>
+            <div class=\"timer-container\">
+                <span class=\"timer-icon\">⏱️</span>
+                <span class=\"timer-value\" id=\"timer\" data-seconds=\"<%= timeRemaining %>\">
+                    <%= Math.floor(timeRemaining / 60) %>:<%= String(timeRemaining % 60).padStart(2, '0') %>
+                </span>
+            </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="question-card" id="questionCard">
+            <div class="question-header">
+                <h2 class="question-text"><%= question.question_text %></h2>
+            </div>
+            
+            <form id="answerForm" class="options-form">
+                <input type="hidden" name="questionId" value="<%= question.id %>">
+                
+                <div class="options-list">
+                    <% question.options.forEach((option, index) => { %>
+                        <div class="option-wrapper">
+                            <input type="radio" id="option-<%= option.id %>" name="optionId" value="<%= option.id %>" required>
+                            <label for="option-<%= option.id %>" class="option-item" data-option="<%= option.id %>">
+                                <span class="option-marker"><%= String.fromCharCode(65 + index) %></span>
+                                <span class="option-text"><%= option.option_text %></span>
+                                <span class="option-check">✓</span>
+                            </label>
+                        </div>
+                    <% }) %>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-submit" id="submitBtn" disabled>
+                        <%= progress.current === progress.total ? 'Finish Quiz' : 'Next Question' %>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    <!-- Feedback Overlay -->
+    <div class="feedback-overlay" id="feedbackOverlay">
+        <div class="feedback-content">
+            <div class="feedback-icon" id="feedbackIcon"></div>
+            <h3 id="feedbackTitle"></h3>
+            <p id="feedbackMessage"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Pass data to JavaScript
+    window.quizData = {
+        attemptId: '<%= session.attemptId %>',
+        totalQuestions: <%= progress.total %>,
+        currentQuestion: <%= progress.current %>
+    };
+</script>
+
+<%- include('partials/footer') %>

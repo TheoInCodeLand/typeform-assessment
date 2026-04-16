@@ -1,0 +1,48 @@
+<%- include('../partials/head', { title: 'Edit Option' }) %>
+
+<div class="admin-container">
+    <header class="admin-header">
+        <div>
+            <h1>Edit Answer Option</h1>
+            <p class="subtitle"><%= option.option_text.substring(0, 100) %></p>
+        </div>
+        <a href="/admin/edit-question/<%= option.question_id %>" class="btn btn-secondary">← Back to Question</a>
+    </header>
+
+    <div class="admin-content">
+        <form action="/admin/edit-option/<%= option.id %>" method="POST" class="admin-form">
+            <div class="form-section">
+                <h3>Option Details</h3>
+                
+                <div class="form-group">
+                    <label for="optionText">Option Text *</label>
+                    <input type="text" id="optionText" name="optionText" class="form-control" value="<%= option.option_text %>" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="orderNumber">Option Order</label>
+                    <input type="number" id="orderNumber" name="orderNumber" class="form-control" value="<%= option.order_number %>" min="1">
+                </div>
+
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="isCorrect" name="isCorrect" class="form-check" <%= option.is_correct ? 'checked' : '' %>>
+                    <label for="isCorrect">This is the correct answer</label>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Option</button>
+                <a href="/admin/edit-question/<%= option.question_id %>" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+
+        <div class="danger-zone">
+            <h3>Danger Zone</h3>
+            <form action="/admin/delete-option/<%= option.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this option?');">
+                <button type="submit" class="btn btn-danger">Delete Option</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

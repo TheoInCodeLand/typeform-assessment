@@ -1,0 +1,73 @@
+<%- include('../partials/head', { title: 'Admin Dashboard' }) %>
+
+<div class="admin-container">
+    <header class="admin-header">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p class="subtitle">Manage your quizzes and questions</p>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <a href="/admin/create-quiz" class="btn btn-primary">+ Create New Quiz</a>
+            <a href="/admin/logout" class="btn btn-secondary">Logout</a>
+        </div>
+    </header>
+
+    <div class="admin-content">
+        <!-- Quick Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3><%= quizzes.length %></h3>
+                <p>Total Quizzes</p>
+            </div>
+            <div class="stat-card">
+                <h3><%= quizzes.reduce((sum, q) => sum + (q.question_count || 0), 0) %></h3>
+                <p>Total Questions</p>
+            </div>
+            <div class="stat-card">
+                <h3><%= totalAttempts %></h3>
+                <p>Quiz Attempts</p>
+            </div>
+        </div>
+
+        <!-- Quizzes List -->
+        <h2>Your Quizzes</h2>
+        
+        <% if (!quizzes || quizzes.length === 0) { %>
+            <div class="empty-state">
+                <p>No quizzes yet. Create your first one to get started.</p>
+                <a href="/admin/create-quiz" class="btn btn-primary">Create Quiz</a>
+            </div>
+        <% } else { %>
+            <div class="quiz-grid">
+                <% quizzes.forEach(quiz => { %>
+                    <div class="quiz-card">
+                        <div class="quiz-card-header">
+                            <h3><%= quiz.title %></h3>
+                            <span class="badge <%= quiz.is_published ? 'badge-success' : 'badge-warning' %>">
+                                <%= quiz.is_published ? '✓ Published' : 'Draft' %>
+                            </span>
+                        </div>
+
+                        <p class="quiz-description"><%= quiz.description ? quiz.description.substring(0, 100) : 'No description' %></p>
+
+                        <div class="quiz-meta">
+                            <span><strong><%= quiz.question_count || 0 %></strong> questions</span>
+                            <span><strong><%= quiz.attempt_count || 0 %></strong> attempts</span>
+                            <span><strong><%= quiz.time_limit_minutes %></strong> min</span>
+                        </div>
+
+                        <div class="quiz-actions">
+                            <a href="/admin/quiz-questions/<%= quiz.id %>" class="btn btn-info">Questions</a>
+                            <a href="/admin/edit-quiz/<%= quiz.id %>" class="btn btn-secondary">Edit</a>
+                            <form action="/admin/delete-quiz/<%= quiz.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Delete this quiz?');">
+                                <button type="submit" class="btn btn-danger-small">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

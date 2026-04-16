@@ -1,0 +1,57 @@
+<%- include('../partials/head', { title: 'Manage Questions - ' + quiz.title }) %>
+
+<div class="admin-container">
+    <header class="admin-header">
+        <div>
+            <h1>Manage Questions</h1>
+            <p class="subtitle"><%= quiz.title %></p>
+        </div>
+        <div>
+            <a href="/admin/create-question/<%= quiz.id %>" class="btn btn-primary">+ Add Question</a>
+            <a href="/admin/edit-quiz/<%= quiz.id %>" class="btn btn-secondary">Edit Quiz</a>
+            <a href="/admin" class="btn btn-secondary">Dashboard</a>
+        </div>
+    </header>
+
+    <div class="admin-content">
+        <% if (!quiz.questions || quiz.questions.length === 0) { %>
+            <div class="empty-state">
+                <p>No questions yet. Create one to get started.</p>
+                <a href="/admin/create-question/<%= quiz.id %>" class="btn btn-primary">Create First Question</a>
+            </div>
+        <% } else { %>
+            <div class="questions-list">
+                <% quiz.questions.forEach((question, index) => { %>
+                    <div class="question-item">
+                        <div class="question-item-header">
+                            <h3><%= (index + 1) %>. <%= question.question_text.substring(0, 80) %><%= question.question_text.length > 80 ? '...' : '' %></h3>
+                            <span class="badge badge-info"><%= question.options.length %> options</span>
+                        </div>
+                        
+                        <div class="question-item-options">
+                            <% question.options.forEach((option) => { %>
+                                <div class="option-item <%= option.is_correct ? 'correct' : '' %>">
+                                    <span class="option-marker">
+                                        <% if (option.is_correct) { %>
+                                            ✓
+                                        <% } %>
+                                    </span>
+                                    <span class="option-text"><%= option.option_text.substring(0, 60) %></span>
+                                </div>
+                            <% }); %>
+                        </div>
+
+                        <div class="question-item-actions">
+                            <a href="/admin/edit-question/<%= question.id %>" class="btn btn-small btn-info">Edit</a>
+                            <form action="/admin/delete-question/<%= question.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Delete this question?');">
+                                <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

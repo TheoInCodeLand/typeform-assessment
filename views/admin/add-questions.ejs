@@ -1,0 +1,36 @@
+<%- include('../partials/head', { title: 'Add Questions' }) %>
+
+<div class="admin-container">
+    <h1>Add Questions to: <%= quiz.title %></h1>
+    
+    <div class="existing-questions">
+        <h3>Existing Questions (<%= quiz.questions ? quiz.questions.length : 0 %>)</h3>
+        <% if (quiz.questions && quiz.questions.length > 0) { %>
+            <ul class="question-list">
+                <% quiz.questions.forEach((q, i) => { %>
+                    <li><%= i + 1 %>. <%= q.question_text %></li>
+                <% }) %>
+            </ul>
+        <% } %>
+    </div>
+
+    <form action="/admin/add-question/<%= quiz.id %>" method="POST" class="admin-form">
+        <div class="form-group">
+            <label for="questionText">Question Text</label>
+            <textarea id="questionText" name="questionText" rows="3" required></textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="orderNumber">Question Order</label>
+            <input type="number" id="orderNumber" name="orderNumber" 
+                   value="<%= (quiz.questions ? quiz.questions.length : 0) + 1 %>" min="1">
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Question & Continue to Options</button>
+            <a href="/admin" class="btn btn-secondary">Finish</a>
+        </div>
+    </form>
+</div>
+
+<%- include('../partials/footer') %>
